@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mockups – Módulo de Gestión de Inventarios</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #f0f2f5; color: #222; }
+  /* ── NAV ── */
+  nav { background: #1a237e; color: #fff; padding: 0 24px; display: flex; align-items: center; height: 56px; gap: 16px; }
+  nav .brand { font-weight: 700; font-size: 18px; letter-spacing: .5px; }
+  nav .nav-links { display: flex; gap: 8px; margin-left: auto; }
+  nav .nav-links span { padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+  nav .nav-links span.active { background: rgba(255,255,255,.18); font-weight: 600; }
+  nav .nav-links span:hover { background: rgba(255,255,255,.1); }
+  nav .avatar { width: 34px; height: 34px; border-radius: 50%; background: #ff6f00; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; margin-left: 12px; }
+  /* ── PAGE TITLE ── */
+  .page-header { padding: 24px 32px 0; }
+  .page-header h1 { font-size: 22px; font-weight: 700; color: #1a237e; }
+  .page-header p  { font-size: 13px; color: #666; margin-top: 2px; }
+  /* ── TOOLBAR ── */
+  .toolbar { display: flex; align-items: center; gap: 10px; padding: 16px 32px; flex-wrap: wrap; }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: filter .15s; }
+  .btn:hover { filter: brightness(.92); }
+  .btn-primary  { background: #1a237e; color: #fff; }
+  .btn-success  { background: #2e7d32; color: #fff; }
+  .btn-outline  { background: #fff; color: #444; border: 1px solid #ccc; }
+  .btn-danger   { background: #c62828; color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 4px; }
+  .search-box { display: flex; align-items: center; background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 0 10px; gap: 6px; flex: 1; max-width: 320px; }
+  .search-box input { border: none; outline: none; font-size: 13px; padding: 7px 0; width: 100%; }
+  .filter-select { padding: 8px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; background: #fff; }
+  .export-group { display: flex; gap: 6px; margin-left: auto; }
+  /* ── TABLE ── */
+  .table-wrap { padding: 0 32px 32px; }
+  .card { background: #fff; border-radius: 10px; box-shadow: 0 1px 6px rgba(0,0,0,.08); overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: #e8eaf6; }
+  th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 700; color: #1a237e; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+  td { padding: 11px 16px; font-size: 13px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #f5f5ff; }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+  .badge-active   { background: #e8f5e9; color: #2e7d32; }
+  .badge-inactive { background: #fce4ec; color: #c62828; }
+  .actions { display: flex; gap: 6px; }
+  .icon-btn { width: 30px; height: 30px; border-radius: 6px; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 15px; transition: filter .15s; }
+  .icon-btn:hover { filter: brightness(.85); }
+  .icon-edit   { background: #e3f2fd; color: #1565c0; }
+  .icon-delete { background: #fce4ec; color: #c62828; }
+  /* ── PAGINATION ── */
+  .pagination { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-top: 1px solid #f0f0f0; font-size: 12px; color: #666; }
+  .pag-btns { display: flex; gap: 4px; }
+  .pag-btn { padding: 4px 10px; border: 1px solid #ccc; border-radius: 4px; cursor: pointer; background: #fff; font-size: 12px; }
+  .pag-btn.active { background: #1a237e; color: #fff; border-color: #1a237e; }
+  /* ── MODAL ── */
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 100; align-items: center; justify-content: center; }
+  .modal-backdrop.show { display: flex; }
+  .modal { background: #fff; border-radius: 12px; width: 540px; max-width: 96vw; box-shadow: 0 8px 32px rgba(0,0,0,.18); }
+  .modal-header { padding: 18px 24px; border-bottom: 1px solid #eee; display: flex; align-items: center; justify-content: space-between; }
+  .modal-header h2 { font-size: 16px; font-weight: 700; color: #1a237e; }
+  .modal-header .close-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #999; }
+  .modal-body { padding: 24px; }
+  .modal-footer { padding: 16px 24px; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 10px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label { font-size: 12px; font-weight: 600; color: #444; }
+  label .req { color: #c62828; }
+  input[type=text], select, textarea {
+    padding: 9px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px;
+    font-family: inherit; outline: none; transition: border-color .15s;
+  }
+  input[type=text]:focus, select:focus, textarea:focus { border-color: #1a237e; box-shadow: 0 0 0 3px rgba(26,35,126,.1); }
+  input.error, select.error, textarea.error { border-color: #c62828; }
+  .error-msg { color: #c62828; font-size: 11px; }
+  .char-count { text-align: right; font-size: 11px; color: #999; }
+  textarea { resize: vertical; min-height: 80px; }
+  /* ── CONFIRM DIALOG ── */
+  .confirm-dialog { width: 380px; }
+  .confirm-body { padding: 24px; text-align: center; }
+  .confirm-body .warn-icon { font-size: 44px; margin-bottom: 12px; }
+  .confirm-body p { font-size: 14px; color: #444; }
+  .confirm-body strong { color: #222; }
+  /* ── TABS / SECTION TITLES ── */
+  .section-title { padding: 24px 32px 0; font-size: 13px; color: #888; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+  .divider { border: none; border-top: 1px dashed #ccc; margin: 24px 32px; }
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 28px; right: 28px; background: #2e7d32; color: #fff; padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,.2); display: none; z-index: 200; }
+  .toast.show { display: block; }
+  .toast.error { background: #c62828; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════ NAV ═══ -->
+<nav>
+  <span class="brand">⬡ ERP Sistema</span>
+  <div class="nav-links">
+    <span>Dashboard</span>
+    <span class="active">Inventarios</span>
+    <span>Proveedores</span>
+    <span>Reportes</span>
+  </div>
+  <div class="avatar">JP</div>
+</nav>
+
+<!-- ═══════════════════════════════════════════ PAGE HEADER ═══ -->
+<div class="page-header">
+  <h1>📦 Gestión de Inventarios</h1>
+  <p>Administra el catálogo de productos del sistema</p>
+</div>
+
+<!-- ═══════════════════════════════════════════ TOOLBAR ═══ -->
+<div class="toolbar">
+  <button class="btn btn-primary" onclick="openModal('create')">＋ Nuevo Producto</button>
+  <div class="search-box">
+    <span>🔍</span>
+    <input type="text" id="searchInput" placeholder="Buscar por código, nombre…" oninput="filterTable()">
+    <span style="cursor:pointer;color:#999" onclick="clearSearch()">✕</span>
+  </div>
+  <select class="filter-select" id="filterEstado" onchange="filterTable()">
+    <option value="">Todos los estados</option>
+    <option value="Activo">Activo</option>
+    <option value="Inactivo">Inactivo</option>
+  </select>
+  <div class="export-group">
+    <button class="btn btn-outline" onclick="exportarPDF()">📄 PDF</button>
+    <button class="btn btn-outline" onclick="exportarCSV()">📊 CSV</button>
+    <button class="btn btn-outline" onclick="exportarExcel()">📗 Excel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ TABLE ═══ -->
+<div class="table-wrap">
+  <div class="card">
+    <table id="productTable">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre del Producto</th>
+          <th>Fecha de Creación</th>
+          <th>Estado</th>
+          <th>Descripción</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="pagination">
+      <span id="paginationInfo">Mostrando 1–5 de 8 registros</span>
+      <div class="pag-btns">
+        <button class="pag-btn">‹</button>
+        <button class="pag-btn active">1</button>
+        <button class="pag-btn">2</button>
+        <button class="pag-btn">›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════ MODAL CREAR/EDITAR ═══ -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle">Nuevo Producto</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Código <span class="req">*</span></label>
+          <input type="text" id="fCodigo" maxlength="20" placeholder="Ej: PROD-001" oninput="validateField('fCodigo','eCodigo',20)">
+          <span class="error-msg" id="eCodigo"></span>
+          <span class="char-count"><span id="cCodigo">0</span>/20</span>
+        </div>
+        <div class="form-group">
+          <label>Estado <span class="req">*</span></label>
+          <select id="fEstado">
+            <option value="">Seleccione…</option>
+            <option value="Activo">Activo</option>
+            <option value="Inactivo">Inactivo</option>
+          </select>
+          <span class="error-msg" id="eEstado"></span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Nombre del Producto <span class="req">*</span></label>
+          <input type="text" id="fNombre" maxlength="150" placeholder="Nombre completo del producto" oninput="validateField('fNombre','eNombre',150)">
+          <span class="error-msg" id="eNombre"></span>
+          <span class="char-count"><span id="cNombre">0</span>/150</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group full">
+          <label>Descripción <span style="color:#999;font-weight:400">(opcional)</span></label>
+          <textarea id="fDescripcion" maxlength="500" placeholder="Descripción detallada del producto…" oninput="validateField('fDescripcion','eDescripcion',500)"></textarea>
+          <span class="error-msg" id="eDescripcion"></span>
+          <span class="char-count"><span id="cDescripcion">0</span>/500</span>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="btnSave" onclick="saveProduct()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ CONFIRM DIALOG ═══ -->
+<div class="modal-backdrop" id="confirmBackdrop">
+  <div class="modal confirm-dialog">
+    <div class="modal-header">
+      <h2>Confirmar Eliminación</h2>
+      <button class="close-btn" onclick="closeConfirm()">✕</button>
+    </div>
+    <div class="confirm-body">
+      <div class="warn-icon">⚠️</div>
+      <p>¿Está seguro de que desea eliminar el producto<br><strong id="confirmProductName"></strong>?</p>
+      <p style="margin-top:8px;font-size:12px;color:#999">Esta acción no se puede deshacer.</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmDelete()">🗑 Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ TOAST ═══ -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────
+let productos = [
+  { id:1, codigo:'ELEC-001', nombre:'Laptop Dell Inspiron 15',        fecha:'2026-01-10', estado:'Activo',   descripcion:'Procesador Intel Core i7, 16GB RAM, SSD 512GB' },
+  { id:2, codigo:'ELEC-002', nombre:'Monitor LG UltraWide 27"',       fecha:'2026-01-15', estado:'Activo',   descripcion:'Resolución 2560x1080, Panel IPS, HDMI/DisplayPort' },
+  { id:3, codigo:'OFIC-001', nombre:'Silla Ergonómica Gerencial',     fecha:'2026-02-03', estado:'Activo',   descripcion:'Altura ajustable, soporte lumbar, reposabrazos 4D' },
+  { id:4, codigo:'OFIC-002', nombre:'Escritorio Modular 1.80m',       fecha:'2026-02-10', estado:'Inactivo', descripcion:'Superficie MDF, patas metálicas, sin gavetas' },
+  { id:5, codigo:'ELEC-003', nombre:'Teclado Mecánico Logitech',      fecha:'2026-03-01', estado:'Activo',   descripcion:'Switches Cherry MX Red, retroiluminación RGB' },
+  { id:6, codigo:'ELEC-004', nombre:'Mouse Inalámbrico Microsoft',    fecha:'2026-03-05', estado:'Inactivo', descripcion:'3 botones, receptor USB nano, alcance 10m' },
+  { id:7, codigo:'PERF-001', nombre:'Taladro Percutor Bosch 800W',    fecha:'2026-04-12', estado:'Activo',   descripcion:'800W, 2 velocidades, incluye maletín y brocas' },
+  { id:8, codigo:'PERF-002', nombre:'Nivel Láser Automático Stanley', fecha:'2026-05-20', estado:'Activo',   descripcion:'Alcance 30m, precisión ±0.3mm/m, incluye trípode' },
+];
+let nextId = 9;
+let editId = null;
+let deleteId = null;
+
+// ── RENDER ────────────────────────────────────────────────
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#999;padding:32px">No se encontraron productos que coincidan con la búsqueda.</td></tr>`;
+    document.getElementById('paginationInfo').textContent = 'Mostrando 0 de 0 registros';
+    return;
+  }
+  tbody.innerHTML = data.map(p => `
+    <tr>
+      <td><strong>${p.codigo}</strong></td>
+      <td>${p.nombre}</td>
+      <td>${p.fecha}</td>
+      <td><span class="badge ${p.estado==='Activo'?'badge-active':'badge-inactive'}">${p.estado}</span></td>
+      <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#666">${p.descripcion||'—'}</td>
+      <td>
+        <div class="actions">
+          <button class="icon-btn icon-edit" title="Editar" onclick="openModal('edit',${p.id})">✏️</button>
+          <button class="icon-btn icon-delete" title="Eliminar" onclick="askDelete(${p.id})">🗑️</button>
+        </div>
+      </td>
+    </tr>`).join('');
+  document.getElementById('paginationInfo').textContent = `Mostrando 1–${data.length} de ${data.length} registros`;
+}
+
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const est = document.getElementById('filterEstado').value;
+  const filtered = productos.filter(p =>
+    (!q || p.codigo.toLowerCase().includes(q) || p.nombre.toLowerCase().includes(q) || p.descripcion.toLowerCase().includes(q)) &&
+    (!est || p.estado === est)
+  );
+  renderTable(filtered);
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  filterTable();
+}
+
+// ── MODAL ─────────────────────────────────────────────────
+function openModal(mode, id) {
+  editId = null;
+  ['fCodigo','fNombre','fDescripcion'].forEach(f => { document.getElementById(f).value=''; });
+  document.getElementById('fEstado').value = '';
+  ['eCodigo','eNombre','eDescripcion','eEstado'].forEach(e => document.getElementById(e).textContent='');
+  ['cCodigo','cNombre','cDescripcion'].forEach(c => document.getElementById(c).textContent='0');
+  ['fCodigo','fNombre','fDescripcion','fEstado'].forEach(f => document.getElementById(f).classList.remove('error'));
+
+  if (mode === 'edit' && id) {
+    editId = id;
+    const p = productos.find(x => x.id === id);
+    document.getElementById('modalTitle').textContent = 'Editar Producto';
+    document.getElementById('fCodigo').value = p.codigo;
+    document.getElementById('fCodigo').disabled = true;
+    document.getElementById('fNombre').value = p.nombre;
+    document.getElementById('fEstado').value = p.estado;
+    document.getElementById('fDescripcion').value = p.descripcion;
+    document.getElementById('cCodigo').textContent = p.codigo.length;
+    document.getElementById('cNombre').textContent = p.nombre.length;
+    document.getElementById('cDescripcion').textContent = p.descripcion.length;
+    document.getElementById('btnSave').textContent = '💾 Actualizar';
+  } else {
+    document.getElementById('modalTitle').textContent = 'Nuevo Producto';
+    document.getElementById('fCodigo').disabled = false;
+    document.getElementById('btnSave').textContent = '💾 Guardar';
+  }
+  document.getElementById('modalBackdrop').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modalBackdrop').classList.remove('show'); }
+
+// ── VALIDATION ────────────────────────────────────────────
+function validateField(fieldId, errId, max) {
+  const el = document.getElementById(fieldId);
+  const err = document.getElementById(errId);
+  const cnt = document.getElementById('c'+fieldId.replace('f',''));
+  const val = el.value;
+  if (cnt) cnt.textContent = val.length;
+  if (val.length > max) {
+    el.classList.add('error');
+    err.textContent = `Máximo ${max} caracteres permitidos.`;
+  } else {
+    el.classList.remove('error');
+    err.textContent = '';
+  }
+}
+
+function validateForm() {
+  let ok = true;
+  const codigo = document.getElementById('fCodigo');
+  const nombre = document.getElementById('fNombre');
+  const estado = document.getElementById('fEstado');
+  const desc   = document.getElementById('fDescripcion');
+
+  if (!codigo.disabled) {
+    if (!codigo.value.trim()) { document.getElementById('eCodigo').textContent='El código es obligatorio.'; codigo.classList.add('error'); ok=false; }
+    else if (codigo.value.length > 20) { document.getElementById('eCodigo').textContent='Máximo 20 caracteres.'; codigo.classList.add('error'); ok=false; }
+    else if (!/^[a-zA-Z0-9\-_]+$/.test(codigo.value)) { document.getElementById('eCodigo').textContent='Solo caracteres alfanuméricos, guion y guion bajo.'; codigo.classList.add('error'); ok=false; }
+    else if (productos.some(p => p.codigo === codigo.value && p.id !== editId)) { document.getElementById('eCodigo').textContent='Este código ya existe en el sistema.'; codigo.classList.add('error'); ok=false; }
+    else { codigo.classList.remove('error'); document.getElementById('eCodigo').textContent=''; }
+  }
+
+  if (!nombre.value.trim()) { document.getElementById('eNombre').textContent='El nombre es obligatorio.'; nombre.classList.add('error'); ok=false; }
+  else if (nombre.value.length > 150) { document.getElementById('eNombre').textContent='Máximo 150 caracteres.'; nombre.classList.add('error'); ok=false; }
+  else { nombre.classList.remove('error'); document.getElementById('eNombre').textContent=''; }
+
+  if (!estado.value) { document.getElementById('eEstado').textContent='Seleccione un estado.'; estado.classList.add('error'); ok=false; }
+  else { estado.classList.remove('error'); document.getElementById('eEstado').textContent=''; }
+
+  if (desc.value.length > 500) { document.getElementById('eDescripcion').textContent='Máximo 500 caracteres.'; desc.classList.add('error'); ok=false; }
+  else { desc.classList.remove('error'); document.getElementById('eDescripcion').textContent=''; }
+
+  return ok;
+}
+
+function saveProduct() {
+  if (!validateForm()) return;
+  const today = new Date().toISOString().split('T')[0];
+  if (editId) {
+    const p = productos.find(x => x.id === editId);
+    p.nombre = document.getElementById('fNombre').value.trim();
+    p.estado = document.getElementById('fEstado').value;
+    p.descripcion = document.getElementById('fDescripcion').value.trim();
+    showToast('Producto actualizado exitosamente ✓');
+  } else {
+    productos.unshift({ id: nextId++, codigo: document.getElementById('fCodigo').value.trim(),
+      nombre: document.getElementById('fNombre').value.trim(), fecha: today,
+      estado: document.getElementById('fEstado').value, descripcion: document.getElementById('fDescripcion').value.trim() });
+    showToast('Producto creado exitosamente ✓');
+  }
+  closeModal();
+  filterTable();
+}
+
+// ── DELETE ────────────────────────────────────────────────
+function askDelete(id) {
+  deleteId = id;
+  const p = productos.find(x => x.id === id);
+  document.getElementById('confirmProductName').textContent = `"${p.nombre}"`;
+  document.getElementById('confirmBackdrop').classList.add('show');
+}
+function closeConfirm() { document.getElementById('confirmBackdrop').classList.remove('show'); deleteId=null; }
+function confirmDelete() {
+  productos = productos.filter(x => x.id !== deleteId);
+  closeConfirm();
+  filterTable();
+  showToast('Producto eliminado exitosamente ✓');
+}
+
+// ── EXPORT (stubs) ────────────────────────────────────────
+function exportarPDF()   { showToast('📄 Generando PDF… descarga iniciada.'); }
+function exportarCSV()   {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const est = document.getElementById('filterEstado').value;
+  const data = productos.filter(p => (!q||p.nombre.toLowerCase().includes(q)||p.codigo.toLowerCase().includes(q))&&(!est||p.estado===est));
+  if (!data.length) { showToast('No hay datos para exportar.','error'); return; }
+  const bom = '\uFEFF';
+  const header = 'Código,Nombre,Fecha Creación,Estado,Descripción\n';
+  const rows = data.map(p=>`"${p.codigo}","${p.nombre}","${p.fecha}","${p.estado}","${p.descripcion}"`).join('\n');
+  const blob = new Blob([bom+header+rows],{type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=`inventario_${new Date().toISOString().split('T')[0]}.csv`; a.click();
+  showToast('📊 CSV descargado correctamente ✓');
+}
+function exportarExcel() { showToast('📗 Generando Excel… descarga iniciada.'); }
+
+// ── TOAST ─────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type?' '+type:'');
+  setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// ── INIT ──────────────────────────────────────────────────
+renderTable(productos);
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "ptac002-automatizacion-login",
+  "version": "1.0.0",
+  "description": "Scripts de automatización – Prueba Técnica PTAC002-0002",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run --spec \"login.cy.js\"",
+    "cy:headless": "cypress run --headless --spec \"login.cy.js\""
+  },
+  "devDependencies": {
+    "cypress": "^13.10.0"
+  }
+}
